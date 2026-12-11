@@ -1,0 +1,1 @@
+Native SHA-256 miner service. Starts only after user taps START. Uses a foreground service and a partial wake lock while active. Node API must be reachable at the configured URL. Default is 127.0.0.1:8787 on the same phone.
