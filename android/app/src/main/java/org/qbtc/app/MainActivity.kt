@@ -49,6 +49,15 @@ class MainActivity : Activity() {
                 if(bold)setTypeface(null,Typeface.BOLD)
                 setPadding(0,dp(7),0,dp(7))
             }
+        val logo = ImageView(this).apply {
+            setImageResource(R.drawable.qbtc_logo)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            layoutParams = LinearLayout.LayoutParams(dp(132), dp(132)).apply {
+                gravity = android.view.Gravity.CENTER
+                bottomMargin = dp(8)
+            }
+        }
+        root.addView(logo)
         root.addView(label("QBTC",32f,Color.WHITE,true))
         root.addView(label("QUANTUM-RESISTANT WALLET + NATIVE MINER",12f,Color.rgb(100,215,170),true))
 
