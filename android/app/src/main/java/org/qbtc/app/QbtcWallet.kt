@@ -30,9 +30,7 @@ class QbtcWallet(context: Context) {
     private val prefs = context.getSharedPreferences("qbtc_wallet_v08", Context.MODE_PRIVATE)
     private val alias = "qbtc_wallet_aes_gcm_v08"
 
-    init {
-        if (Security.getProvider("BC") == null) Security.addProvider(BouncyCastleProvider())
-    }
+    private val bcProvider = BouncyCastleProvider()
 
     data class WalletInfo(val address: String, val publicKeyHex: String)
 
@@ -40,7 +38,7 @@ class QbtcWallet(context: Context) {
 
     fun createWallet(): WalletInfo {
         check(!hasWallet()) { "A wallet already exists on this installation." }
-        val generator = KeyPairGenerator.getInstance("MLDSA", "BC")
+        val generator = KeyPairGenerator.getInstance("ML-DSA", bcProvider)
         generator.initialize(MLDSAParameterSpec.ml_dsa_65)
         val pair = generator.generateKeyPair()
         persist(pair)
@@ -50,7 +48,7 @@ class QbtcWallet(context: Context) {
     fun loadWallet(): WalletInfo {
         val pubBytes = Base64.decode(prefs.getString("public_key", null)
             ?: throw IllegalStateException("No wallet exists yet."), Base64.NO_WRAP)
-        val publicKey = KeyFactory.getInstance("MLDSA", "BC")
+        val publicKey = KeyFactory.getInstance("ML-DSA", bcProvider)
             .generatePublic(X509EncodedKeySpec(pubBytes))
         return WalletInfo(addressFor(pubBytes), pubBytes.toHex())
     }
@@ -62,18 +60,18 @@ class QbtcWallet(context: Context) {
             Base64.decode(prefs.getString("gcm_iv", null)
                 ?: throw IllegalStateException("Wallet data is incomplete."), Base64.NO_WRAP)
         )
-        val privateKey = KeyFactory.getInstance("MLDSA", "BC")
+        val privateKey = KeyFactory.getInstance("ML-DSA", bcProvider)
             .generatePrivate(PKCS8EncodedKeySpec(privateBytes))
         val pubBytes = Base64.decode(prefs.getString("public_key", null)!!, Base64.NO_WRAP)
-        val publicKey = KeyFactory.getInstance("MLDSA", "BC")
+        val publicKey = KeyFactory.getInstance("ML-DSA", bcProvider)
             .generatePublic(X509EncodedKeySpec(pubBytes))
 
-        val signer = Signature.getInstance("MLDSA", "BC")
+        val signer = Signature.getInstance("ML-DSA", bcProvider)
         signer.initSign(privateKey)
         signer.update(message)
         val signature = signer.sign()
 
-        val verifier = Signature.getInstance("MLDSA", "BC")
+        val verifier = Signature.getInstance("ML-DSA", bcProvider)
         verifier.initVerify(publicKey)
         verifier.update(message)
         return verifier.verify(signature)
