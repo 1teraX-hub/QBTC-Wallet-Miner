@@ -34,6 +34,27 @@ static std::string sha256(const std::string& in){
  }
  std::ostringstream o;o<<std::hex<<std::setfill('0');for(auto x:h)o<<std::setw(8)<<x;return o.str();
 }
+
+static std::string sha256d(const std::string& input) {
+    // First SHA-256 produces a 64-character hexadecimal digest.
+    std::string first = sha256(input);
+
+    // Convert the digest into its original 32 raw bytes.
+    std::string raw;
+    raw.reserve(32);
+
+    for (size_t i = 0; i < first.size(); i += 2) {
+        unsigned int byte = 0;
+        std::stringstream ss;
+        ss << std::hex << first.substr(i, 2);
+        ss >> byte;
+        raw.push_back(static_cast<char>(byte));
+    }
+
+    // Second SHA-256 operates on the raw first digest.
+    return sha256(raw);
+}
+
 static bool meets(const std::string& hash,int bits){
  int whole=bits/8, rem=bits%8;
  for(int i=0;i<whole;i++)if(hash[i*2]!='0'||hash[i*2+1]!='0')return false;
@@ -54,7 +75,7 @@ Java_org_qbtc_app_NativeMiner_nativeMine(JNIEnv* env,jobject,jlong height,jstrin
  auto begin=std::chrono::steady_clock::now();uint64_t tried=0;int64_t nonce=startNonce;
  std::string last;
  while(tried<(uint64_t)maxHashes){
-  last=sha256(header(height,prev,ts,bits,reward,nonce));
+  last=sha256d(header(height,prev,ts,bits,reward,nonce));
   tried++;
   if(meets(last,bits)){
    double sec=std::chrono::duration<double>(std::chrono::steady_clock::now()-begin).count();

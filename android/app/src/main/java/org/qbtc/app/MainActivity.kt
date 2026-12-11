@@ -167,7 +167,12 @@ class MainActivity : Activity() {
     }
     override fun onStart() {
         super.onStart()
-        registerReceiver(receiver,IntentFilter(QbtcMiningService.ACTION_STATUS),RECEIVER_NOT_EXPORTED)
+        ContextCompat.registerReceiver(
+            this,
+            receiver,
+            IntentFilter(QbtcMiningService.ACTION_STATUS),
+            ContextCompat.RECEIVER_NOT_EXPORTED
+        )
     }
     override fun onStop() {
         try { unregisterReceiver(receiver) } catch (_: Exception) {}
