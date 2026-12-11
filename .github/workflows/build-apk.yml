@@ -27,6 +27,8 @@ jobs:
           git --version
           git rev-parse --show-object-format
           git status
+          ls -la
+          ls -la android
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -35,26 +37,38 @@ jobs:
           java-version: '17'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
 
       - name: Install Android SDK components
         run: |
-          sdkmanager "platforms;android-35" \
+          sdkmanager --install \
+            "platforms;android-35" \
             "build-tools;35.0.0" \
             "ndk;27.2.12479018"
 
-      - name: Verify Android project
-        working-directory: android
+      - name: Verify Android SDK
         run: |
-          ls -la
-          ls -la app/src/main
+          sdkmanager --list_installed
+          java -version
+          gradle --version
+
+      - name: Verify Android project
+        run: |
+          test -f android/settings.gradle
+          test -f android/build.gradle
+          test -f android/app/build.gradle
+          test -f android/app/src/main/AndroidManifest.xml
 
       - name: Build debug APK
         working-directory: android
-        run: gradle assembleDebug
+        run: gradle --no-daemon assembleDebug
 
       - name: Verify APK
         run: |
