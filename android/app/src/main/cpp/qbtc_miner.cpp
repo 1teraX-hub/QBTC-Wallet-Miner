@@ -66,8 +66,8 @@ static std::string header(int64_t height,const std::string& prev,int64_t ts,int 
  return "{\"coinbase_value\":"+std::to_string(reward)+
  ",\"difficulty_bits\":"+std::to_string(bits)+
  ",\"height\":"+std::to_string(height)+
- ",\"note\":\"QBTC testnet prototype\",\"nonce\":"+std::to_string(nonce)+
- ",\"previous_hash\":\""+prev+"\",\"timestamp\":"+std::to_string(ts)+"}";
+ ",\"nonce\":"+std::to_string(nonce)+
+ ",\"note\":\"QBTC testnet prototype\",\"previous_hash\":\""+prev+"\",\"timestamp\":"+std::to_string(ts)+"}";
 }
 extern "C" JNIEXPORT jstring JNICALL
 Java_org_qbtc_app_NativeMiner_nativeMine(JNIEnv* env,jobject,jlong height,jstring jprev,jlong ts,jint bits,jlong reward,jlong startNonce,jlong maxHashes){
